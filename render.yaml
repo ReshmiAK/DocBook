@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: docbook
+    env: python
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn docbook.wsgi:application"
