@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Find a Doctor — DocBook{% endblock %}
+{% block content %}
+<div class="container page">
+  <h2 style="font-family:'DM Serif Display',serif;font-size:26px;margin-bottom:0.25rem;">Find a Doctor</h2>
+  <p style="color:var(--muted);font-size:14px;margin-bottom:1.25rem;">Filter by specialization to find the right specialist</p>
+
+  <div class="filter-row">
+    <a href="{% url 'doctor_list' %}" class="filter-chip {% if not selected_spec %}active{% endif %}">All</a>
+    {% for spec in specializations %}
+      <a href="?spec={{ spec.pk }}" class="filter-chip {% if selected_spec == spec.pk %}active{% endif %}">{{ spec.name }}</a>
+    {% endfor %}
+  </div>
+
+  <div class="doctor-grid">
+    {% for doctor in doctors %}
+    <div class="doctor-card">
+      <div class="doctor-avatar">{{ doctor.user.first_name|first }}{{ doctor.user.last_name|first }}</div>
+      <div class="doctor-name">Dr. {{ doctor.user.get_full_name }}</div>
+      <div class="doctor-spec">{{ doctor.specialization }}</div>
+      <div class="doctor-meta">
+        <div><strong>{{ doctor.experience_years }}yr</strong> exp.</div>
+        <div><strong>₹{{ doctor.consultation_fee }}</strong> fee</div>
+      </div>
+      <a href="{% url 'doctor_detail' doctor.pk %}" class="btn btn-outline btn-sm" style="width:100%;text-align:center;">View & Book</a>
+    </div>
+    {% empty %}
+      <p style="color:var(--muted);">No doctors found for this specialization.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

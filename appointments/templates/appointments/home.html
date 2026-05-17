@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}DocBook — Find & Book Doctors{% endblock %}
+{% block content %}
+
+<div class="hero">
+  <div class="container">
+    <h1>Book Your Doctor, Instantly</h1>
+    <p>Find trusted doctors, view their availability, and book appointments in seconds.</p>
+    <a href="{% url 'doctor_list' %}" class="btn" style="background:white;color:var(--primary);font-weight:600;">Browse Doctors</a>
+  </div>
+</div>
+
+<div class="container page">
+  <h2 style="font-family:'DM Serif Display',serif;font-size:26px;margin-bottom:0.25rem;">Featured Doctors</h2>
+  <p style="color:var(--muted);font-size:14px;margin-bottom:1.5rem;">Hand-picked specialists available for booking</p>
+
+  <div class="doctor-grid">
+    {% for doctor in doctors %}
+    <div class="doctor-card">
+      <div class="doctor-avatar">{{ doctor.user.first_name|first }}{{ doctor.user.last_name|first }}</div>
+      <div class="doctor-name">Dr. {{ doctor.user.get_full_name }}</div>
+      <div class="doctor-spec">{{ doctor.specialization }}</div>
+      <div class="doctor-meta">
+        <div><strong>{{ doctor.experience_years }}yr</strong> exp.</div>
+        <div><strong>₹{{ doctor.consultation_fee }}</strong> fee</div>
+      </div>
+      <a href="{% url 'doctor_detail' doctor.pk %}" class="btn btn-outline btn-sm" style="width:100%;text-align:center;">View Profile</a>
+    </div>
+    {% empty %}
+      <p style="color:var(--muted);">No doctors available yet. Check back soon.</p>
+    {% endfor %}
+  </div>
+
+  {% if not user.is_authenticated %}
+  <div class="card" style="margin-top:2.5rem;text-align:center;padding:2rem;">
+    <h3 style="font-family:'DM Serif Display',serif;font-size:22px;margin-bottom:0.5rem;">New to DocBook?</h3>
+    <p style="color:var(--muted);margin-bottom:1.25rem;">Create a free account to start booking appointments.</p>
+    <a href="{% url 'register' %}" class="btn btn-primary">Create Account</a>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

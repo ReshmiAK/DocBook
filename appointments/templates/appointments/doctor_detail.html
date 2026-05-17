@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Dr. {{ doctor.user.get_full_name }} — DocBook{% endblock %}
+{% block content %}
+<div class="container page" style="max-width:760px;">
+  <a href="{% url 'doctor_list' %}" style="font-size:13px;color:var(--muted);">← Back to doctors</a>
+
+  <div class="card" style="margin-top:1rem;">
+    <div style="display:flex;gap:1.25rem;align-items:flex-start;flex-wrap:wrap;">
+      <div class="doctor-avatar" style="width:68px;height:68px;font-size:26px;flex-shrink:0;">
+        {{ doctor.user.first_name|first }}{{ doctor.user.last_name|first }}
+      </div>
+      <div style="flex:1;">
+        <h2 style="font-family:'DM Serif Display',serif;font-size:24px;margin-bottom:2px;">Dr. {{ doctor.user.get_full_name }}</h2>
+        <p style="color:var(--muted);margin-bottom:0.5rem;">{{ doctor.specialization }}</p>
+        <div style="display:flex;gap:1.5rem;font-size:13px;color:var(--muted);margin-bottom:0.75rem;">
+          <span>🎓 <strong style="color:var(--text);">{{ doctor.experience_years }} years</strong> experience</span>
+          <span>💰 <strong style="color:var(--text);">₹{{ doctor.consultation_fee }}</strong> per consultation</span>
+          {% if doctor.phone %}<span>📞 {{ doctor.phone }}</span>{% endif %}
+        </div>
+        {% if doctor.bio %}
+          <p style="font-size:14px;color:var(--muted);line-height:1.7;">{{ doctor.bio }}</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:1.25rem;">
+    <h3 style="font-size:16px;font-weight:600;margin-bottom:1rem;">Available Time Slots</h3>
+    {% if slots %}
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:0.75rem;">
+      {% for slot in slots %}
+      <div style="border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:13px;">
+        <div style="font-weight:600;color:var(--primary);">{{ slot.get_day_of_week_display }}</div>
+        <div style="color:var(--muted);">{{ slot.start_time|time:"h:i A" }} – {{ slot.end_time|time:"h:i A" }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+      <p style="color:var(--muted);font-size:14px;">No available slots configured yet.</p>
+    {% endif %}
+
+    <div style="margin-top:1.5rem;">
+      {% if user.is_authenticated %}
+        <a href="{% url 'book_appointment' doctor.pk %}" class="btn btn-primary">Book Appointment</a>
+      {% else %}
+        <a href="{% url 'login' %}" class="btn btn-primary">Login to Book</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

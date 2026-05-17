@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}My Dashboard — DocBook{% endblock %}
+{% block content %}
+<div class="container page">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.75rem;">
+    <div>
+      <h2 style="font-family:'DM Serif Display',serif;font-size:26px;margin-bottom:2px;">Hello, {{ user.first_name }} 👋</h2>
+      <p style="color:var(--muted);font-size:14px;">Here are your appointments</p>
+    </div>
+    <a href="{% url 'doctor_list' %}" class="btn btn-primary">+ Book Appointment</a>
+  </div>
+
+  <div class="card">
+    {% if appointments %}
+    <table>
+      <thead>
+        <tr>
+          <th>Doctor</th>
+          <th>Specialization</th>
+          <th>Date</th>
+          <th>Time Slot</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for appt in appointments %}
+        <tr>
+          <td><strong>Dr. {{ appt.doctor.user.get_full_name }}</strong></td>
+          <td style="color:var(--muted);">{{ appt.doctor.specialization }}</td>
+          <td>{{ appt.date|date:"d M Y" }}</td>
+          <td>{{ appt.time_slot.start_time|time:"h:i A" }} – {{ appt.time_slot.end_time|time:"h:i A" }}</td>
+          <td><span class="badge badge-{{ appt.status }}">{{ appt.get_status_display }}</span></td>
+          <td>
+            {% if appt.status in 'pending,confirmed' %}
+              <a href="{% url 'cancel_appointment' appt.pk %}" class="btn btn-danger btn-sm" onclick="return confirm('Cancel this appointment?')">Cancel</a>
+            {% else %}
+              <span style="color:var(--muted);font-size:13px;">—</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div style="text-align:center;padding:2.5rem;color:var(--muted);">
+      <div style="font-size:36px;margin-bottom:0.75rem;">📅</div>
+      <p style="margin-bottom:1rem;">No appointments yet.</p>
+      <a href="{% url 'doctor_list' %}" class="btn btn-primary">Book Your First Appointment</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
