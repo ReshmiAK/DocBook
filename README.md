@@ -44,52 +44,63 @@ docbook/
 
 ---
 
-## Setup Instructions
+## Setup Instructions (local)
 
 ### 1. Install dependencies
 ```bash
 pip install -r requirements.txt
 ```
 
-### 2. Create PostgreSQL database
-```sql
-CREATE DATABASE docbook_db;
-CREATE USER postgres WITH PASSWORD 'your_password';
-GRANT ALL PRIVILEGES ON DATABASE docbook_db TO postgres;
-```
-
-### 3. Update settings.py
-Edit `docbook/settings.py` and set your DB credentials:
-```python
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'docbook_db',
-        'USER': 'your_db_user',
-        'PASSWORD': 'your_password',
-        'HOST': 'localhost',
-        'PORT': '5432',
-    }
-}
-```
-
-### 4. Run migrations
+### 2. Set environment variables
+Nothing is required to run locally — with no `DATABASE_URL` set, it uses a local `db.sqlite3` file automatically. To match production more closely, or to enable Django's debug pages:
 ```bash
-python manage.py makemigrations
+export DJANGO_DEBUG=true
+# optional: export DATABASE_URL=postgres://user:password@localhost:5432/docbook_db
+```
+(On Windows PowerShell: `$env:DJANGO_DEBUG = "true"`.)
+
+### 3. Run migrations
+```bash
 python manage.py migrate
 ```
 
-### 5. Create admin user
+### 4. Create admin user
 ```bash
 python manage.py createsuperuser
 ```
 
-### 6. Run the server
+### 5. Run the server
 ```bash
 python manage.py runserver
 ```
 
 Visit: http://127.0.0.1:8000
+
+---
+
+## Deploying (Render)
+
+This repo includes a `render.yaml` blueprint that provisions a free Postgres database and the web
+service together, with `DATABASE_URL` and a random `DJANGO_SECRET_KEY` wired in automatically.
+
+1. Push your changes to GitHub (already done if you're reading this from the repo).
+2. In the Render dashboard: **New +** → **Blueprint** → pick this repo → **Apply**.
+3. Once it deploys, open a shell for the `docbook` service (or run it locally against the same
+   `DATABASE_URL`) and create the first admin user:
+   ```bash
+   python manage.py createsuperuser
+   ```
+
+Environment variables you can override (all optional — see `render.yaml` for the defaults):
+| Variable | Purpose |
+|---|---|
+| `DJANGO_SECRET_KEY` | Django's secret key. Render generates a random one for you. |
+| `DJANGO_DEBUG` | `true`/`false`. Keep `false` in production. |
+| `DJANGO_ALLOWED_HOSTS` | Comma-separated hostnames. Render's own hostname is added automatically. |
+| `DATABASE_URL` | Set automatically from the attached Postgres database. |
+
+Doctor profile photos are stored on local disk (`MEDIA_ROOT`), which Render wipes on every deploy —
+fine for testing, but swap in Cloudinary/S3 before relying on uploaded photos surviving a redeploy.
 
 ---
 
